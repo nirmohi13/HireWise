@@ -1,0 +1,324 @@
+<div class="dashboard">
+
+    <header class="topbar">
+        <div class="brand">HireWise</div>
+
+        <div class="top-actions">
+            <span>Candidate Portal</span>
+            <button class="logout-btn" (click)="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">CANDIDATE DASHBOARD</p>
+                <h1>Welcome to HireWise!</h1>
+                <p>Discover opportunities and move forward in your career.</p>
+            </div>
+            <div class="welcome-icon">🎯</div>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>Available Jobs</span>
+                <h2>{{ jobs.length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Applications</span>
+                <h2>{{ applications.length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Skills Added</span>
+                <h2>{{ skills.length }}</h2>
+            </div>
+
+        </section>
+
+        <nav class="tabs">
+            <button [class.active]="activeTab === 'jobs'" (click)="activeTab = 'jobs'">
+                Find Jobs
+            </button>
+
+            <button [class.active]="activeTab === 'applications'" (click)="activeTab = 'applications'">
+                My Applications
+            </button>
+
+            <button [class.active]="activeTab === 'profile'" (click)="activeTab = 'profile'">
+                My Profile
+            </button>
+
+            <button [class.active]="activeTab === 'skills'" (click)="activeTab = 'skills'">
+                My Skills
+            </button>
+        </nav>
+
+        @if (message) {
+        <div class="success-message">{{ message }}</div>
+        }
+
+        @if (errorMessage) {
+        <div class="error-message">{{ errorMessage }}</div>
+        }
+
+        <!-- JOB LISTINGS -->
+
+        @if (activeTab === 'jobs') {
+
+        <section class="section">
+            <h2>Explore Job Opportunities</h2>
+            <p class="section-subtitle">
+                Find opportunities that match your interests and skills.
+            </p>
+
+            <div class="job-grid">
+
+                @for (job of jobs; track job.id) {
+
+                <div class="job-card">
+
+                    <div class="job-heading">
+                        <div>
+                            <h3>{{ job.title }}</h3>
+                            <p>{{ job.location }}</p>
+                        </div>
+                        <span class="job-type">{{ job.employmentType }}</span>
+                    </div>
+
+                    <p class="description">{{ job.description }}</p>
+
+                    <div class="job-details">
+                        <span>Experience: {{ job.experienceRequired }} years</span>
+                        <span>Openings: {{ job.openings }}</span>
+                    </div>
+
+                    <p class="salary">
+                        ₹{{ job.salaryMin }} – ₹{{ job.salaryMax }} / year
+                    </p>
+
+                    <button class="primary-btn" [disabled]="hasApplied(job.id)" (click)="applyForJob(job.id)">
+
+                        {{ hasApplied(job.id) ? 'Already Applied' : 'Apply Now' }}
+
+                    </button>
+
+                </div>
+
+                } @empty {
+                <p class="empty-message">No jobs are currently available.</p>
+                }
+
+            </div>
+        </section>
+
+        }
+
+        <!-- APPLICATIONS -->
+
+        @if (activeTab === 'applications') {
+
+        <section class="section">
+            <h2>My Applications</h2>
+            <p class="section-subtitle">
+                Track the progress of your job applications.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Application Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (app of applications; track app.id) {
+                        <tr>
+                            <td>{{ app.jobTitle }}</td>
+                            <td>{{ app.appliedAt | date:'mediumDate' }}</td>
+                            <td>
+                                <span class="status">{{ app.status }}</span>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="3">You haven't applied for any jobs yet.</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </section>
+
+        }
+
+
+        <!-- PROFILE -->
+
+        @if (activeTab === 'profile') {
+
+        <section class="section">
+
+            <h2>My Profile</h2>
+            <p class="section-subtitle">
+                View and manage your professional information.
+            </p>
+
+            @if (!profileEditing) {
+
+            <div class="profile-form">
+
+                <label>Professional Headline</label>
+                <p>{{ profile.headline || 'Not provided' }}</p>
+
+                <label>Phone Number</label>
+                <p>{{ profile.phone || 'Not provided' }}</p>
+
+                <label>Location</label>
+                <p>{{ profile.location || 'Not provided' }}</p>
+
+                <label>Education</label>
+                <p>{{ profile.education || 'Not provided' }}</p>
+
+                <label>Years of Experience</label>
+                <p>{{ profile.experienceYears }} years</p>
+
+                <label>Resume URL</label>
+                @if (profile.resumeUrl) {
+                <p>
+                    <a [href]="profile.resumeUrl" target="_blank">
+                        View Resume
+                    </a>
+                </p>
+                } @else {
+                <p>Not provided</p>
+                }
+
+                <label>Professional Summary</label>
+                <p>{{ profile.summary || 'Not provided' }}</p>
+
+                <button type="button" class="primary-btn" (click)="startProfileEdit()">
+                    Update Profile
+                </button>
+
+            </div>
+
+            } @else {
+
+            <form class="profile-form" (ngSubmit)="updateProfile()">
+
+                <label>Professional Headline</label>
+                <input type="text" name="headline" [(ngModel)]="profile.headline"
+                    placeholder="Enter professional headline">
+
+                <label>Phone Number</label>
+                <input type="text" name="phone" [(ngModel)]="profile.phone" placeholder="Enter phone number">
+
+                <label>Location</label>
+                <input type="text" name="location" [(ngModel)]="profile.location" placeholder="Enter your location">
+
+                <label>Education</label>
+                <input type="text" name="education" [(ngModel)]="profile.education"
+                    placeholder="Enter your qualification">
+
+                <label>Years of Experience</label>
+                <input type="number" name="experienceYears" [(ngModel)]="profile.experienceYears" min="0">
+
+                <label>Resume URL</label>
+                <input type="text" name="resumeUrl" [(ngModel)]="profile.resumeUrl"
+                    placeholder="Paste your resume link">
+
+                <label>Professional Summary</label>
+                <textarea name="summary" [(ngModel)]="profile.summary" rows="5"
+                    placeholder="Describe your skills and experience">
+            </textarea>
+
+                <button type="submit" class="primary-btn">
+                    Save Changes
+                </button>
+
+                <button type="button" class="delete-btn" (click)="cancelProfileEdit()">
+                    Cancel
+                </button>
+
+            </form>
+
+            }
+
+        </section>
+
+        }
+
+
+        <!-- SKILLS -->
+
+        @if (activeTab === 'skills') {
+
+        <section class="section">
+            <h2>My Skills</h2>
+            <p class="section-subtitle">
+                Add your technical and professional skills.
+            </p>
+
+            <form class="skill-form" (ngSubmit)="addSkill()">
+
+                <input type="text" name="skillName" [(ngModel)]="newSkill.skillName" placeholder="Enter skill name"
+                    required>
+
+                <select name="proficiencyLevel" [(ngModel)]="newSkill.proficiencyLevel">
+
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+
+                </select>
+
+                <input type="number" name="yearsOfExperience" [(ngModel)]="newSkill.yearsOfExperience" min="0"
+                    placeholder="Years">
+
+                <button type="submit" class="primary-btn">
+                    Add Skill
+                </button>
+
+            </form>
+
+            <div class="skills-list">
+
+                @for (skill of skills; track skill.id) {
+
+                <div class="skill-card">
+                    <div>
+                        <h3>{{ skill.skillName }}</h3>
+                        <small>Skill ID: {{ skill.id }}</small>
+                        <p>
+                            {{ skill.proficiencyLevel }} ·
+                            {{ skill.yearsOfExperience }} years
+                        </p>
+                    </div>
+
+                    <button class="delete-btn" (click)="deleteSkill(skill.id)">
+                        Delete
+                    </button>
+                </div>
+
+                } @empty {
+                <p class="empty-message">No skills added yet.</p>
+                }
+
+            </div>
+
+        </section>
+
+        }
+
+    </main>
+
+</div>

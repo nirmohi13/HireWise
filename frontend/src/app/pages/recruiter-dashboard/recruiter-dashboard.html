@@ -1,0 +1,347 @@
+<div class="dashboard">
+
+    <header class="topbar">
+        <div class="brand">HireWise</div>
+
+        <div class="top-actions">
+            <span>Recruiter Portal</span>
+            <button class="logout-btn" (click)="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">RECRUITER DASHBOARD</p>
+                <h1>Welcome to HireWise!</h1>
+                <p>Discover talent, manage opportunities and connect with candidates.</p>
+            </div>
+            <div class="welcome-icon">💼</div>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>Job Listings</span>
+                <h2>{{ jobs.length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Applications Loaded</span>
+                <h2>{{ applications.length }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Active Jobs</span>
+                <h2>{{ activeJobsCount }}</h2>
+            </div>
+
+        </section>
+
+        <nav class="tabs">
+            <button [class.active]="activeTab === 'overview'" (click)="activeTab = 'overview'">
+                Overview
+            </button>
+
+            <button [class.active]="activeTab === 'jobs'" (click)="activeTab = 'jobs'">
+                Manage Jobs
+            </button>
+
+            <button [class.active]="activeTab === 'applications'" (click)="activeTab = 'applications'">
+                Applications
+            </button>
+
+            <button [class.active]="activeTab === 'matching'" (click)="activeTab = 'matching'">
+                AI Talent Matching
+            </button>
+        </nav>
+
+        @if (message) {
+        <div class="success-message">{{ message }}</div>
+        }
+
+        @if (errorMessage) {
+        <div class="error-message">{{ errorMessage }}</div>
+        }
+
+        <!-- OVERVIEW -->
+
+        @if (activeTab === 'overview') {
+        <section class="section">
+            <h2>Recruitment Overview</h2>
+            <p class="section-subtitle">
+                Manage your job postings and explore candidate applications.
+            </p>
+
+            <div class="overview-actions">
+                <button class="primary-btn" (click)="activeTab = 'jobs'; showJobForm = true">
+                    + Post a New Job
+                </button>
+
+                <button class="secondary-btn" (click)="activeTab = 'jobs'">
+                    View Job Listings
+                </button>
+            </div>
+
+            <h3 class="subheading">Recent Job Listings</h3>
+
+            <div class="job-grid">
+                @for (job of jobs; track job.id) {
+                <div class="job-card">
+                    <h3>{{ job.title }}</h3>
+                    <p>{{ job.location }} · {{ job.employmentType }}</p>
+                    <p>{{ job.openings }} opening(s)</p>
+
+                    <div class="card-actions">
+                        <button class="primary-btn" (click)="viewApplications(job)">
+                            View Applications
+                        </button>
+
+                        <button class="secondary-btn" (click)="viewMatches(job)">
+                            AI Matches
+                        </button>
+                    </div>
+                </div>
+                } @empty {
+                <p class="empty-message">
+                    No job listings available yet. Post your first job to get started.
+                </p>
+                }
+            </div>
+        </section>
+        }
+
+        <!-- MANAGE JOBS -->
+
+        @if (activeTab === 'jobs') {
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Manage Job Listings</h2>
+                    <p class="section-subtitle">
+                        Create and review available job opportunities.
+                    </p>
+                </div>
+
+                <button class="primary-btn" (click)="showJobForm = !showJobForm">
+                    {{ showJobForm ? 'Close Form' : '+ Post a Job' }}
+                </button>
+            </div>
+
+            @if (showJobForm) {
+            <form class="job-form" (ngSubmit)="createJob()">
+
+                <h3>New Job Details</h3>
+
+                <label>Job Title *</label>
+                <input type="text" name="title" [(ngModel)]="newJob.title" placeholder="Example: Python Developer"
+                    required>
+
+                <label>Job Description *</label>
+                <textarea name="description" [(ngModel)]="newJob.description" rows="4"
+                    placeholder="Describe the job role..." required></textarea>
+
+                <label>Required Skills and Qualifications *</label>
+                <textarea name="requirements" [(ngModel)]="newJob.requirements" rows="3"
+                    placeholder="Example: Python, SQL, OOP..." required></textarea>
+
+                <label>Location *</label>
+                <input type="text" name="location" [(ngModel)]="newJob.location" placeholder="Example: Pune" required>
+
+                <label>Employment Type</label>
+                <select name="employmentType" [(ngModel)]="newJob.employmentType">
+                    <option value="Full-Time">Full-Time</option>
+                    <option value="Part-Time">Part-Time</option>
+                    <option value="Internship">Internship</option>
+                    <option value="Contract">Contract</option>
+                </select>
+
+                <label>Minimum Annual Salary (₹)</label>
+                <input type="number" name="salaryMin" [(ngModel)]="newJob.salaryMin" min="0">
+
+                <label>Maximum Annual Salary (₹)</label>
+                <input type="number" name="salaryMax" [(ngModel)]="newJob.salaryMax" min="0">
+
+                <label>Required Experience (Years)</label>
+                <input type="number" name="experienceRequired" [(ngModel)]="newJob.experienceRequired" min="0">
+
+                <label>Number of Openings</label>
+                <input type="number" name="openings" [(ngModel)]="newJob.openings" min="1">
+
+                <button type="submit" class="primary-btn" [disabled]="loading">
+                    {{ loading ? 'Posting...' : 'Publish Job' }}
+                </button>
+
+            </form>
+            }
+
+            <h3 class="subheading">Available Job Listings</h3>
+
+            <div class="job-grid">
+                @for (job of jobs; track job.id) {
+                <div class="job-card">
+
+                    <div class="job-heading">
+                        <div>
+                            <h3>{{ job.title }}</h3>
+                            <p>{{ job.location }}</p>
+                        </div>
+                        <span class="job-type">{{ job.employmentType }}</span>
+                    </div>
+
+                    <p class="description">{{ job.description }}</p>
+
+                    <div class="job-details">
+                        <span>Experience: {{ job.experienceRequired }} years</span>
+                        <span>Openings: {{ job.openings }}</span>
+                    </div>
+
+                    <p class="salary">
+                        ₹{{ job.salaryMin }} – ₹{{ job.salaryMax }} / year
+                    </p>
+
+                    <div class="card-actions">
+                        <button class="primary-btn" (click)="viewApplications(job)">
+                            Applications
+                        </button>
+
+                        <button class="secondary-btn" (click)="viewMatches(job)">
+                            AI Matches
+                        </button>
+                    </div>
+
+                </div>
+                } @empty {
+                <p class="empty-message">No job listings available.</p>
+                }
+            </div>
+
+        </section>
+        }
+
+        <!-- APPLICATIONS -->
+
+        @if (activeTab === 'applications') {
+        <section class="section">
+
+            <h2>Candidate Applications</h2>
+            <p class="section-subtitle">
+                Review applicants and update their application progress.
+            </p>
+
+            @if (selectedJobId !== null) {
+            <p class="selected-job">
+                Showing applications for Job ID: {{ selectedJobId }}
+            </p>
+            } @else {
+            <p class="empty-message">
+                Select a job from Manage Jobs to view its applications.
+            </p>
+            }
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Job Title</th>
+                            <th>Applied On</th>
+                            <th>Current Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (app of applications; track app.id) {
+                        <tr>
+                            <td>{{ app.candidateName }}</td>
+                            <td>{{ app.jobTitle }}</td>
+                            <td>{{ app.appliedAt | date:'mediumDate' }}</td>
+                            <td>
+                                <span class="status">{{ app.status }}</span>
+                            </td>
+                            <td>
+                                <select [value]="app.status" (change)="updateApplicationStatus(
+                        app,
+                        $any($event.target).value
+                      )">
+                                    <option value="APPLIED">Applied</option>
+                                    <option value="UNDER_REVIEW">Under Review</option>
+                                    <option value="SHORTLISTED">Shortlisted</option>
+                                    <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
+                                    <option value="SELECTED">Selected</option>
+                                    <option value="REJECTED">Rejected</option>
+                                    <option value="WITHDRAWN">Withdrawn</option>
+                                </select>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="5">
+                                No applications found for this job.
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+        }
+
+        <!-- AI MATCHING -->
+
+        @if (activeTab === 'matching') {
+        <section class="section">
+
+            <h2>AI Talent Matching</h2>
+            <p class="section-subtitle">
+                Explore candidates ranked by textual similarity between their
+                profiles and your job requirements.
+            </p>
+
+            @if (selectedJobId !== null) {
+            <p class="selected-job">
+                Matching results for Job ID: {{ selectedJobId }}
+            </p>
+            } @else {
+            <p class="empty-message">
+                Select AI Matches on a job listing to view candidates.
+            </p>
+            }
+
+            <div class="match-list">
+                @for (match of matches; track match.candidateId) {
+                <div class="match-card">
+
+                    <div>
+                        <h3>{{ match.candidateName }}</h3>
+                        <p>{{ match.candidateEmail }}</p>
+                        <p>{{ match.jobTitle }}</p>
+                    </div>
+
+                    <div class="match-score">
+                        <strong>{{ match.matchPercentage }}%</strong>
+                        <span>Text Similarity</span>
+                    </div>
+
+                </div>
+                } @empty {
+                <p class="empty-message">
+                    No matching candidate results available.
+                </p>
+                }
+            </div>
+
+            <p class="matching-note">
+                AI match percentages are indicators of textual similarity.
+                They do not represent hiring probability or automatic selection.
+            </p>
+
+        </section>
+        }
+
+    </main>
+</div>

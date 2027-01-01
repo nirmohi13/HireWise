@@ -1,0 +1,79 @@
+<div class="auth-page">
+    <div class="auth-layout">
+
+        <div class="auth-visual">
+            <a routerLink="/" class="visual-brand">
+                <span class="brand-icon">H</span>
+                HireWise
+            </a>
+
+            <div class="visual-content">
+                <span class="visual-tag">✦ YOUR NEXT CHAPTER STARTS HERE</span>
+
+                <h2>
+                    Talent meets
+                    <span>opportunity.</span>
+                </h2>
+
+                <p>
+                    Step into a smarter recruitment experience.
+                    Discover opportunities and make meaningful connections.
+                </p>
+
+                <div class="visual-points">
+                    <div>✦ Intelligent job matching</div>
+                    <div>✦ Opportunities that fit your skills</div>
+                    <div>✦ One platform, endless possibilities</div>
+                </div>
+            </div>
+
+            <div class="visual-bottom">
+                <span>SMARTER CONNECTIONS.</span>
+                <span>BETTER OPPORTUNITIES.</span>
+            </div>
+        </div>
+
+        <div class="auth-form-area">
+            <div class="auth-card">
+
+                <a routerLink="/" class="mobile-brand">HireWise</a>
+
+                <span class="form-tag">WELCOME BACK</span>
+
+                <h1>Let's get you <span>back in.</span></h1>
+
+                <p class="subtitle">
+                    Sign in to continue your HireWise journey.
+                </p>
+
+                <form (ngSubmit)="login()" #loginForm="ngForm">
+
+                    <label>Email Address</label>
+                    <input type="email" name="email" [(ngModel)]="email" placeholder="Enter your email" required
+                        email />
+
+                    <label>Password</label>
+                    <input type="password" name="password" [(ngModel)]="password" placeholder="Enter your password"
+                        required />
+
+                    @if (errorMessage) {
+                    <p class="error">{{ errorMessage }}</p>
+                    }
+
+                    <button type="submit" [disabled]="loading || loginForm.invalid">
+                        {{ loading ? 'Signing in...' : 'Sign In →' }}
+                    </button>
+                </form>
+
+                <p class="bottom-text">
+                    New to HireWise?
+                    <a routerLink="/register">Create an account</a>
+                </p>
+
+                <a routerLink="/" class="back-link">← Back to Home</a>
+
+            </div>
+        </div>
+
+    </div>
+</div>

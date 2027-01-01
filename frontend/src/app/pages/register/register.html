@@ -1,0 +1,101 @@
+<div class="auth-page">
+    <div class="auth-layout">
+
+        <div class="auth-visual">
+            <a routerLink="/" class="visual-brand">
+                <span class="brand-icon">H</span>
+                HireWise
+            </a>
+
+            <div class="visual-content">
+                <span class="visual-tag">✦ MAKE YOUR NEXT MOVE</span>
+
+                <h2>
+                    Your future.
+                    <span>Your terms.</span>
+                </h2>
+
+                <p>
+                    Whether you're searching for your next opportunity
+                    or building your dream team, your journey starts here.
+                </p>
+
+                <div class="visual-points">
+                    <div>✦ Create your professional profile</div>
+                    <div>✦ Explore smarter connections</div>
+                    <div>✦ Move forward with confidence</div>
+                </div>
+            </div>
+
+            <div class="visual-bottom">
+                <span>CREATE.</span>
+                <span>CONNECT.</span>
+                <span>GROW.</span>
+            </div>
+        </div>
+
+        <div class="auth-form-area">
+            <div class="auth-card">
+
+                <a routerLink="/" class="mobile-brand">HireWise</a>
+
+                <span class="form-tag">JOIN THE HIREWISE COMMUNITY</span>
+
+                <h1>Let's make it <span>happen.</span></h1>
+
+                <p class="subtitle">
+                    Create your account and get started today.
+                </p>
+
+                <form (ngSubmit)="register()" #registerForm="ngForm">
+
+                    <label>Full Name</label>
+                    <input type="text" name="fullName" [(ngModel)]="fullName" placeholder="Enter your full name"
+                        required />
+
+                    <label>Email Address</label>
+                    <input type="email" name="email" [(ngModel)]="email" placeholder="Enter your email" required
+                        email />
+
+                    <label>Password</label>
+                    <input type="password" name="password" [(ngModel)]="password" placeholder="Create a password"
+                        required minlength="6" />
+
+                    <label>Register As</label>
+                    <select name="role" [(ngModel)]="role">
+                        <option value="CANDIDATE">Candidate</option>
+                        <option value="RECRUITER">Recruiter</option>
+                    </select>
+
+                    @if (role === 'RECRUITER') {
+                    <label>Company Name</label>
+                    <input type="text" name="companyName" [(ngModel)]="companyName"
+                        placeholder="Enter your company name" required />
+                    }
+
+                    @if (errorMessage) {
+                    <p class="error">{{ errorMessage }}</p>
+                    }
+
+                    @if (successMessage) {
+                    <p class="success">{{ successMessage }}</p>
+                    }
+
+                    <button type="submit" [disabled]="loading">
+                        {{ loading ? 'Creating account...' : 'Create Account →' }}
+                    </button>
+
+                </form>
+
+                <p class="bottom-text">
+                    Already part of HireWise?
+                    <a routerLink="/login">Sign in</a>
+                </p>
+
+                <a routerLink="/" class="back-link">← Back to Home</a>
+
+            </div>
+        </div>
+
+    </div>
+</div>
